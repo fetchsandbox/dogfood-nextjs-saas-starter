@@ -1,4 +1,5 @@
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
+import { createStripeClient } from './client';
 import { redirect } from 'next/navigation';
 import { Team } from '@/lib/db/schema';
 import {
@@ -7,9 +8,7 @@ import {
   updateTeamSubscription
 } from '@/lib/db/queries';
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-04-30.basil'
-});
+export const stripe = createStripeClient();
 
 export async function createCheckoutSession({
   team,
@@ -115,7 +114,8 @@ export async function createCustomerPortalSession(team: Team) {
 }
 
 export async function handleSubscriptionChange(
-  subscription: Stripe.Subscription
+  subscription: Stripe.Subscription,
+  eventId: string
 ) {
   const customerId = subscription.customer as string;
   const subscriptionId = subscription.id;
@@ -142,7 +142,7 @@ export async function handleSubscriptionChange(
       stripeProductId: null,
       planName: null,
       subscriptionStatus: status
-    });
+    }, eventId);
   }
 }
 

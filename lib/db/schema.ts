@@ -50,6 +50,7 @@ export const activityLogs = pgTable('activity_logs', {
     .references(() => teams.id),
   userId: integer('user_id').references(() => users.id),
   action: text('action').notNull(),
+  stripeWebhookEventId: text('stripe_webhook_event_id').unique(),
   timestamp: timestamp('timestamp').notNull().defaultNow(),
   ipAddress: varchar('ip_address', { length: 45 }),
 });

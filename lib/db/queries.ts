@@ -53,15 +53,25 @@ export async function updateTeamSubscription(
     stripeProductId: string | null;
     planName: string | null;
     subscriptionStatus: string;
-  }
+  },
+  cancellationEventId?: string
 ) {
-  await db
-    .update(teams)
-    .set({
-      ...subscriptionData,
-      updatedAt: new Date()
-    })
-    .where(eq(teams.id, teamId));
+  await db.transaction(async tx => {
+    if (cancellationEventId) {
+      const claimed = await tx.insert(activityLogs)
+        .values({
+          teamId,
+          action: 'STRIPE_SUBSCRIPTION_CLOSED',
+          stripeWebhookEventId: cancellationEventId
+        })
+        .onConflictDoNothing({ target: activityLogs.stripeWebhookEventId })
+        .returning({ id: activityLogs.id });
+      if (claimed.length === 0) return;
+    }
+    await tx.update(teams)
+      .set({ ...subscriptionData, updatedAt: new Date() })
+      .where(eq(teams.id, teamId));
+  });
 }
 
 export async function getUserWithTeam(userId: number) {
