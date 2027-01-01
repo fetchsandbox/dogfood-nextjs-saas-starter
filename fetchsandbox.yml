@@ -1,0 +1,17 @@
+version: 1
+providers:
+  - spec: stripe
+    base_url_env: STRIPE_TWIN_URL
+    host_env: STRIPE_TWIN_HOST
+    path_prefix_env: STRIPE_TWIN_PREFIX
+    api_key_env: STRIPE_SECRET_KEY
+    webhook:
+      to: http://127.0.0.1:3300/api/stripe/webhook
+      secret_env: STRIPE_WEBHOOK_SECRET
+      duplicate: true
+app:
+  start: [pnpm, exec, next, dev, --hostname, 127.0.0.1, --port, "3300"]
+  ready_url: http://127.0.0.1:3300/api/stripe/webhook
+  ready_timeout_s: 90
+test: [node, --experimental-strip-types, dogfood/stripe-replay.ts]
+sql: {dsn_env: POSTGRES_URL, file: invariants.yml}

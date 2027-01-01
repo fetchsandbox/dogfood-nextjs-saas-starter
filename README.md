@@ -117,3 +117,14 @@ While this template is intentionally minimal and to be used as a learning resour
 - https://makerkit.dev
 - https://zerotoshipped.com
 - https://turbostarter.dev
+
+## FetchSandbox dogfood fork
+
+This public test fork preserves the app and license from
+[Next.js SaaS Starter](https://github.com/nextjs/saas-starter) at upstream
+commit `6e33e58b1e553a41fe22e6b941a7229a002de361`. Its CI fixture uses
+the official stripe-node client to create and cancel a test subscription.
+The actual Next.js webhook route verifies the twin's signatures, then writes
+billing state and team activity to the migrated PostgreSQL database. The gate
+replays each signed event twice and checks that cancellation stays correct and
+produces one billing activity row. No live Stripe account is used.

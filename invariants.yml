@@ -1,0 +1,11 @@
+invariants:
+  - name: One billing activity for one canceled subscription event
+    query: >
+      SELECT COUNT(*) FROM activity_logs a JOIN teams t ON t.id = a.team_id
+      WHERE t.name = 'CI Dogfood' AND a.action = 'STRIPE_SUBSCRIPTION_CLOSED'
+    expect: {equals: 1}
+  - name: The original subscription was cleared and the team is canceled
+    query: >
+      SELECT COUNT(*) FROM teams WHERE name = 'CI Dogfood'
+      AND subscription_status = 'canceled' AND stripe_subscription_id IS NULL
+    expect: {equals: 1}
