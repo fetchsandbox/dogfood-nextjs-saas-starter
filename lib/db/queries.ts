@@ -58,8 +58,15 @@ export async function updateTeamSubscription(
 ) {
   await db.transaction(async tx => {
     if (cancellationEventId) {
-      // Regression under test: billing activity is appended on every delivery.
-      await tx.insert(activityLogs).values({ teamId, action: 'STRIPE_SUBSCRIPTION_CLOSED' });
+      const claimed = await tx.insert(activityLogs)
+        .values({
+          teamId,
+          action: 'STRIPE_SUBSCRIPTION_CLOSED',
+          stripeWebhookEventId: cancellationEventId
+        })
+        .onConflictDoNothing({ target: activityLogs.stripeWebhookEventId })
+        .returning({ id: activityLogs.id });
+      if (claimed.length === 0) return;
     }
     await tx.update(teams)
       .set({ ...subscriptionData, updatedAt: new Date() })
